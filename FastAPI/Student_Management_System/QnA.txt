@@ -1,0 +1,35 @@
+
+
+
+1. What is CRUD in FastAPI? 
+-> CURD stands for Create, Read, Update, and Delete, which are the four basic operations for managing data in a database or API. In FastAPI these operations map directly to HTTP methods: POST(Create), GET (Read), PUT/PATCH(Update), and DELETE (Delete).
+
+2. Why do we use the POST method for inserting data? 
+-> The POST method is used to submit new data to a server to create a resource, Such as adding a new student record. Unlike GET, POST sends data securely inside the request body rather than exposing it in the URL, allowing larger and more complex data structures to be transmitted.
+
+3. Difference between PUT and PATCH 
+-> PUT is used to completely replace an existing resource with new data, meaning you must send the entire update object. In contrast, PATH is used for partial updates, allowing you to send and modify only the specific fields that need changing.
+
+4. What is the path parameter?
+-> A Path parameter is a dynamic variable embedded directly within the URL path (e.g.,/student/{student_id}) used to identify a specific resource. FastAPI automatically extracts this value from the URL and passes it as an argument to your endpoint function, validating its data type using python type hints.
+
+5. What is the request body in FastAPI? 
+-> The request body is the data sent by the client(usually in JSON format) to the API during the POST, PUT, or PATN requests. FastAPI reads this payload and automatically maps it to a declared Pydantic model for validation and easy access in your code.
+
+6. Why do we use Pydantic models? 
+-> Pydantic models define the expected structure and data types of request and response payloads using standard python type annotation. They automatically validate incoming data, convert types when possible, and return clear, descriptive error messages if the data is invalid.
+
+7. What status code is returned for successful deletion? 
+-> A successful deletion typically returns HTTP status code 204 NO Content if no response body is sent back, or 200 OK if the API returns a confirmation message or the deleted item's details.
+
+8. How can we check whether a student exists before updating?
+-> Before updating, you query your database or data list using the provided ID. if the student is not found, you raise an HTTPException(status_code=404, detail="Student not found") to stop execution and inform the client; otherwise, you proceed with the update.
+
+9. What happens if duplicate IDs are inserted? 
+-> If your storage enforces unique primary keys(like a SQL database or dictionary), inserting a duplicate ID will raise a database integrity error or overwrite existing data. To handle this cleanly in FastAPI, you should check if the Id already exists first and raise an HTTPException(status_code=400, detail="ID already exists").
+
+10. How does FastAPI automatically generate Swagger UI?
+-> FastAPI inspects your route definitions, Python type hints, and pydantic models to automatically build an OpenAPI schema for your application. It then uses this schema to render an interactive Swagger UI documentation page out-of-the-box at the /docs endpoint.
+
+
+
