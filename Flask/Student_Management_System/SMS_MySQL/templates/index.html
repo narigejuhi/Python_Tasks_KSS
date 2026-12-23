@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System (MySQL)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-background"></div>
+    <div class="glass-container">
+        <header>
+            <h1>Students</h1>
+            <p>Powered by FastAPI &amp; MySQL.</p>
+        </header>
+        <main>
+            <form class="student-form" onsubmit="addStudent(event)">
+                <input id="name" placeholder="Name" required>
+                <input id="age" type="number" min="1" max="120" placeholder="Age" required>
+                <input id="course" placeholder="Course" required>
+                <input id="marks" type="number" min="0" max="100" step="0.01" placeholder="Marks" required>
+                <button class="add-btn">Add Student</button>
+            </form>
+            <div class="input-panel">
+                <div class="input-wrapper">
+                    <i class="ph ph-magnifying-glass icon"></i>
+                    <input type="text" id="search" placeholder="Search by ID, name or course..." oninput="renderStudents()">
+                </div>
+            </div>
+            <div class="tasks-wrapper">
+                <ul id="studentList"></ul>
+                <div id="emptyState" class="empty-state" style="display:none">
+                    <i class="ph-duotone ph-student"></i>
+                    <p>No students found</p>
+                </div>
+            </div>
+        </main>
+        <div id="statusMessage"></div>
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+        <form class="modal-content" onsubmit="saveEdit(event)">
+            <h2>Edit Student</h2>
+            <input id="editName" placeholder="Name" required>
+            <input id="editAge" type="number" min="1" max="120" placeholder="Age" required>
+            <input id="editCourse" placeholder="Course" required>
+            <input id="editMarks" type="number" min="0" max="100" step="0.01" placeholder="Marks" required>
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" onclick="closeEditModal()">Cancel</button>
+                <button class="save-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const apiUrl = 'http://localhost:8000/students';
+        const $ = id => document.getElementById(id);
+        let students = [];
+        let editingId = null;
+
+        const readForm = prefix => {
+            const get = field => $(prefix ? prefix + field[0].toUpperCase() + field.slice(1) : field).value.trim();
+            return { name: get('name'), age: Number(get('age')), course: get('course'), marks: Number(get('marks')) };
+        };
+
+        async function request(url, method = 'GET', body) {
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: body && JSON.stringify(body)
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error(typeof json.detail === 'string' ? json.detail : 'Invalid input');
+                $('statusMessage').textContent = json.message || '';
+                return json;
+            } catch (error) {
+                $('statusMessage').textContent = error instanceof TypeError
+                    ? 'Cannot connect to FastAPI server on port 8000.'
+                    : error.message;
+                return null;
+            }
+        }
+
+        async function fetchStudents() {
+            const json = await request(apiUrl);
+            if (json) { students = json.data; renderStudents(); }
+        }
+
+        function iconButton(cls, icon, onclick) {
+            const btn = document.createElement('button');
+            btn.className = 'icon-btn ' + cls;
+            btn.innerHTML = `<i class="ph ${icon}"></i>`;
+            btn.onclick = onclick;
+            return btn;
+        }
+
+        function renderStudents() {
+            const q = $('search').value.toLowerCase();
+            const shown = students.filter(s => `${s.id} ${s.name} ${s.course}`.toLowerCase().includes(q));
+            $('studentList').innerHTML = '';
+            $('emptyState').style.display = shown.length ? 'none' : 'flex';
+            shown.forEach(s => {
+                const li = document.createElement('li');
+                li.className = 'task-item';
+                const text = document.createElement('span');
+                text.className = 'task-text';
+                text.textContent = `#${s.id} ${s.name} · Age ${s.age} · ${s.course} · Marks ${s.marks}`;
+                const actions = document.createElement('div');
+                actions.className = 'task-actions';
+                actions.append(
+                    iconButton('edit-btn', 'ph-pencil-simple', () => openEditModal(s)),
+                    iconButton('delete-btn', 'ph-trash', () => deleteStudent(s.id))
+                );
+                li.append(text, actions);
+                $('studentList').appendChild(li);
+            });
+        }
+
+        async function addStudent(event) {
+            event.preventDefault();
+            const form = event.target;
+            if (await request(apiUrl, 'POST', readForm(''))) { form.reset(); fetchStudents(); }
+        }
+
+        function openEditModal(s) {
+            editingId = s.id;
+            $('editName').value = s.name;
+            $('editAge').value = s.age;
+            $('editCourse').value = s.course;
+            $('editMarks').value = s.marks;
+            $('editModal').classList.add('visible');
+        }
+
+        function closeEditModal() { $('editModal').classList.remove('visible'); }
+
+        async function saveEdit(event) {
+            event.preventDefault();
+            if (await request(`${apiUrl}/${editingId}`, 'PUT', readForm('edit'))) { closeEditModal(); fetchStudents(); }
+        }
+
+        async function deleteStudent(id) {
+            if (await request(`${apiUrl}/${id}`, 'DELETE')) fetchStudents();
+        }
+
+        fetchStudents();
+    </script>
+</body>
+</html>
