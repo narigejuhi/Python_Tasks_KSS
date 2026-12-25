@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Register Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login">
+  <main class="box">
+    <header><h1>Student Register</h1></header>
+    <img src="{{ url_for('static', filename='student.svg') }}" alt="Student reading at a desk">
+    <form method="post">
+      {% if error %}<p class="danger" role="alert">{{ error }}</p>{% endif %}
+      <label>Email<input type="email" name="email" placeholder="admin@college.com" required></label>
+      <label>Password<input type="password" name="password" placeholder="Enter your password" required></label>
+      <button class="primary">Log in</button>
+    </form>
+  </main>
+</body>
+</html>
