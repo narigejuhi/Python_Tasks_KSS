@@ -1,18 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" role="img" aria-label="A student in formal wear working on a laptop">
-<rect width="800" height="340" fill="#16233f"/>
-<circle cx="560" cy="170" r="150" fill="#1f3157"/>
-<g fill="#fff"><rect x="60" y="62" width="230" height="150" rx="10"/></g>
-<g fill="#c9d6ee"><rect x="82" y="84" width="110" height="10" rx="5"/><rect x="82" y="182" width="186" height="3"/></g>
-<g fill="#2447b3"><rect x="92" y="142" width="26" height="40"/><rect x="134" y="120" width="26" height="62"/><rect x="176" y="132" width="26" height="50"/><rect x="218" y="104" width="26" height="78"/></g>
-<path d="M448 284v-58q4-52 62-62h100q58 10 62 62v58z" fill="#34497a"/>
-<path d="M527 164l33 70 33-70z" fill="#fff"/><path d="M553 178h14l5 48-12 14-12-14z" fill="#b3263a"/>
-<path d="M527 164l-19 14 40 66zM593 164l19 14-40 66z" fill="#273a66"/>
-<rect x="543" y="132" width="34" height="38" rx="12" fill="#c98e68"/>
-<ellipse cx="560" cy="105" rx="38" ry="45" fill="#dca47c"/>
-<path d="M520 108q-8-55 40-57q45-2 41 55q-8-8-11-28q-25 17-64 10q-1 8-6 20z" fill="#2b211d"/>
-<path d="M490 284l14-78q2-9 11-9h90q9 0 11 9l14 78z" fill="#aab6cf"/><circle cx="560" cy="240" r="9" fill="#eef2fa"/>
-<rect y="284" width="800" height="12" fill="#c49a6c"/><rect y="296" width="800" height="44" fill="#0f1a31"/>
-<path d="M680 250h36l-4 34h-28z" fill="#fff"/><path d="M716 256q18 6-3 18" fill="none" stroke="#fff" stroke-width="5"/>
-<rect x="310" y="268" width="100" height="16" fill="#2f8f6b"/><rect x="318" y="252" width="86" height="16" fill="#b3263a"/>
-<path d="M358 214l46 19-46 19-46-19z" fill="#e8b84b"/><path d="M332 243v9q26 16 52 0v-9l-26 11z" fill="#c99a2e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Student reading at a desk">
+  <circle cx="120" cy="120" r="116" fill="#fff0bd"/>
+  <rect x="72" y="112" width="96" height="70" rx="30" fill="#4338ca"/>
+  <circle cx="120" cy="84" r="34" fill="#c98a62"/>
+  <path d="M86 84q-4-44 36-40 36 0 32 42-14-4-22-20-18 18-46 18Z" fill="#1b1d3a"/>
+  <g fill="#1b1d3a"><circle cx="108" cy="90" r="3.5"/><circle cx="132" cy="90" r="3.5"/></g>
+  <path d="M110 102q10 8 20 0" fill="none" stroke="#1b1d3a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M120 142q-24-16-52-6v40q28-8 52 6 24-14 52-6v-40q-28-10-52 6Z" fill="#fff" stroke="#1b1d3a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M120 142v40" stroke="#1b1d3a" stroke-width="3"/>
+  <g fill="#c98a62"><circle cx="68" cy="160" r="9"/><circle cx="172" cy="160" r="9"/></g>
+  <rect x="30" y="182" width="180" height="14" rx="6" fill="#92633f"/>
+  <rect x="182" y="156" width="20" height="26" rx="4" fill="#be123c"/>
+  <path d="M187 156l-5-22M193 156v-26M198 156l7-20" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
 </svg>

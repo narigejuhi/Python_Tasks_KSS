@@ -1,97 +1,70 @@
-# Student Management API (FastAPI + MySQL)
-import os
+"""FastAPI backend: uvicorn server:app --reload --port 8000"""
+from itertools import count
+from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import Column, Float, Integer, String, create_engine
-from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 app = FastAPI(title="Student Management System")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5001", "http://localhost:5001"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# MySQL: change the username and password here if yours differ
-DATABASE_URL = os.getenv("DATABASE_URL", "mysql+pymysql://root:root@localhost:3306/student_db")
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine)
-Base = declarative_base()
 
 
-class StudentDB(Base):
-    __tablename__ = "students"
+class Student(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, populate_by_name=True)
 
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(100), nullable=False)
-    age = Column(Integer, nullable=False)
-    course = Column(String(100), nullable=False)
-    marks = Column(Float, nullable=False)
-
-
-Base.metadata.create_all(bind=engine)
-
-
-class StudentIn(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-    name: str = Field(min_length=1, max_length=100)
-    age: int = Field(gt=0, le=120)
-    course: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1)
+    age: int = Field(ge=1, le=100)
+    branch: str = Field(min_length=1)
+    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    gender: Literal["Male", "Female", "Other"]
+    class_name: str = Field(min_length=1, alias="class")
+    language: str = Field(min_length=1)
+    course: str = Field(min_length=1)
     marks: float = Field(ge=0, le=100)
 
 
-class Student(StudentIn):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
+ids = count(1)
+students: list[dict] = []
+
+for row in [
+    ("Pujitha", 20, "CSE", "puji@gmail.com", "Female", "CSE-A", "Python, Java", "Python", 88),
+    ("Vaishnavi", 19, "IT", "vaishu@gmail.com", "Female", "IT-B", "Python, SQL", "Data Science", 92),
+    ("Gouri shree", 21, "ECE", "gouri@gmail.com", "Female", "ECE-A", "C, C++", "Embedded Systems", 67),
+    ("Vijay", 20, "CSE", "vijju@gmail.com", "Male", "CSE-B", "Java, JavaScript", "Web Development", 81),
+]:
+    keys = ["name", "age", "branch", "email", "gender", "class", "language", "course"]
+    students.append({"id": next(ids), **dict(zip(keys, row))})
 
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
-def find_student(student_id: int, db: Session) -> StudentDB:
-    student = db.get(StudentDB, student_id)
-    if not student:
-        raise HTTPException(404, "Student not found")
-    return student
+def find(student_id: int) -> dict:
+    for student in students:
+        if student["id"] == student_id:
+            return student
+    raise HTTPException(404, "Student not found")
 
 
 @app.post("/students", status_code=201)
-def add_student(data: StudentIn, db: Session = Depends(get_db)):
-    db.add(StudentDB(**data.model_dump()))
-    db.commit()
+def add_student(data: Student):
+    students.append({"id": next(ids), **data.model_dump(by_alias=True)})
     return {"message": "Student added successfully"}
 
 
-@app.get("/students", response_model=list[Student])
-def get_students(db: Session = Depends(get_db)):
-    return db.query(StudentDB).order_by(StudentDB.id).all()
+@app.get("/students")
+def get_students():
+    return students
 
 
-@app.get("/students/{student_id}", response_model=Student)
-def get_student(student_id: int, db: Session = Depends(get_db)):
-    return find_student(student_id, db)
+@app.get("/students/{student_id}")
+def get_student(student_id: int):
+    return find(student_id)
 
 
 @app.put("/students/{student_id}")
-def update_student(student_id: int, data: StudentIn, db: Session = Depends(get_db)):
-    student = find_student(student_id, db)
-    for key, value in data.model_dump().items():
-        setattr(student, key, value)
-    db.commit()
+def update_student(student_id: int, data: Student):
+    find(student_id).update(data.model_dump(by_alias=True))
     return {"message": "Student updated successfully"}
 
 
 @app.delete("/students/{student_id}")
-def delete_student(student_id: int, db: Session = Depends(get_db)):
-    db.delete(find_student(student_id, db))
-    db.commit()
+def delete_student(student_id: int):
+    students.remove(find(student_id))
     return {"message": "Student deleted successfully"}
