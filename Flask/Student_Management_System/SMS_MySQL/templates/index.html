@@ -15,10 +15,9 @@
   <section id="home">
     <div>
       <h1>Every student, neatly organised.</h1>
-      <p>Add admissions, find anyone by name, and keep branches, classes and marks up to date.</p>
+      <p>Add admissions, find anyone by name, and keep branches, classes and courses up to date.</p>
       <a class="primary" href="#students">View students</a>
     </div>
-    <img src="{{ url_for('static', filename='student.svg') }}" alt="Student reading at a desk">
   </section>
 
   <section id="students">
@@ -30,7 +29,7 @@
     </div>
     <div class="scroll">
       <table>
-        <thead><tr><th>Name</th><th>Age</th><th>Branch</th><th>Email</th><th>Gender</th><th>Class</th><th>Language</th><th>Course</th><th>Marks</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Name</th><th>Age</th><th>Branch</th><th>Email</th><th>Gender</th><th>Class</th><th>Language</th><th>Course</th><th>Actions</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -43,7 +42,7 @@
       <p>Your browser calls Flask, Flask calls FastAPI, and FastAPI keeps the records in a Python list.</p>
       <select id="method" aria-label="Method"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
       <input id="path" value="/students" aria-label="Path">
-      <textarea id="body" rows="4" aria-label="JSON body">{"name":"Rahul","age":21,"branch":"CSE","email":"rahul@example.com","gender":"Male","class":"CSE-A","language":"Python","course":"Python","marks":85}</textarea>
+      <textarea id="body" rows="4" aria-label="JSON body">{"name":"Rahul","age":21,"branch":"CSE","email":"rahul@example.com","gender":"Male","class":"CSE-A","language":"Python","course":"Python"}</textarea>
       <button class="primary" id="send">Send request</button>
       <pre id="output">The response appears here.</pre>
     </div>
@@ -61,7 +60,6 @@
     <label>Class<input name="class" required></label>
     <label>Language<input name="language" required></label>
     <label>Course<input name="course" required></label>
-    <label>Marks<input name="marks" type="number" min="0" max="100" step="0.01" required></label>
     <button class="primary">Save student</button>
     <button type="button" id="cancel">Cancel</button>
   </form>
@@ -69,8 +67,12 @@
 
 <script>
 const $ = (s) => document.querySelector(s);
-const fields = ["name", "age", "branch", "email", "gender", "class", "language", "course", "marks"];
+const fields = ["name", "age", "branch", "email", "gender", "class", "language", "course"];
 const form = $("#form");
+const icons = {
+  edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>',
+  del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+};
 let students = [], editing = null;
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -86,8 +88,8 @@ function draw() {
   const q = $("#search").value.toLowerCase();
   const list = students.filter((s) => s.name.toLowerCase().includes(q));
   $("#rows").innerHTML = list.map((s) => `<tr>${fields.map((f) => `<td>${esc(s[f])}</td>`).join("")}
-    <td><button data-edit="${s.id}">Edit</button> <button class="danger" data-del="${s.id}">Delete</button></td></tr>`).join("")
-    || '<tr><td colspan="10">No students found.</td></tr>';
+    <td><button class="act edit" data-edit="${s.id}">${icons.edit}Edit</button> <button class="act del" data-del="${s.id}">${icons.del}Delete</button></td></tr>`).join("")
+    || '<tr><td colspan="9">No students found.</td></tr>';
 }
 
 async function load() {
@@ -116,7 +118,7 @@ form.onsubmit = async (e) => {
 };
 
 $("#rows").onclick = async (e) => {
-  const { edit, del } = e.target.dataset;
+  const { edit, del } = e.target.closest("button")?.dataset ?? {};
   if (edit) openForm(students.find((s) => s.id == edit));
   if (del && confirm("Delete this student?")) {
     const res = await api(`/students/${del}`, "DELETE");

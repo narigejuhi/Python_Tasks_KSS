@@ -19,17 +19,15 @@ class Student(BaseModel):
     class_name: str = Field(min_length=1, alias="class")
     language: str = Field(min_length=1)
     course: str = Field(min_length=1)
-    marks: float = Field(ge=0, le=100)
-
 
 ids = count(1)
 students: list[dict] = []
 
 for row in [
-    ("Pujitha", 20, "CSE", "puji@gmail.com", "Female", "CSE-A", "Python, Java", "Python", 88),
-    ("Vaishnavi", 19, "IT", "vaishu@gmail.com", "Female", "IT-B", "Python, SQL", "Data Science", 92),
-    ("Gouri shree", 21, "ECE", "gouri@gmail.com", "Female", "ECE-A", "C, C++", "Embedded Systems", 67),
-    ("Vijay", 20, "CSE", "vijju@gmail.com", "Male", "CSE-B", "Java, JavaScript", "Web Development", 81),
+    ("Pujitha", 20, "CSE", "puji@gmail.com", "Female", "CSE-A", "Python, Java", "Python"),
+    ("Vaishnavi", 19, "IT", "vaishu@gmail.com", "Female", "IT-B", "Python, SQL", "Data Science"),
+    ("Gouri shree", 21, "ECE", "gouri@gmail.com", "Female", "ECE-A", "C, C++", "Embedded Systems"),
+    ("Vijay", 26, "CSE", "vijju@gmail.com", "Male", "CSE-B", "Java, JavaScript", "Web Development"),
 ]:
     keys = ["name", "age", "branch", "email", "gender", "class", "language", "course"]
     students.append({"id": next(ids), **dict(zip(keys, row))})

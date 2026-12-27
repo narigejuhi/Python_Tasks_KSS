@@ -9,7 +9,6 @@
 <body class="login">
   <main class="box">
     <header><h1>Student Register</h1></header>
-    <img src="{{ url_for('static', filename='student.svg') }}" alt="Student reading at a desk">
     <form method="post">
       {% if error %}<p class="danger" role="alert">{{ error }}</p>{% endif %}
       <label>Email<input type="email" name="email" placeholder="admin@college.com" required></label>

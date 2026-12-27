@@ -7,9 +7,9 @@ nav a.active{background:#ffd23f;color:#1b1d3a}
 main{max-width:1250px;margin:auto;padding:32px 20px}
 section{display:none}
 section.active{display:block}
-#home.active{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:30px}
+#home.active{display:block;text-align:center;padding:64px 28px}
+#home h1{margin:auto}
 h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.1;max-width:12ch;margin:0}
-#home img{width:min(340px,100%)}
 input,select,button,textarea{font:inherit;padding:8px 12px;border:1px solid #cfd2e8;border-radius:8px;background:#fff;color:inherit}
 button{cursor:pointer}
 .primary{background:#4338ca;color:#fff;border:0;text-decoration:none;padding:10px 18px;border-radius:8px;display:inline-block}
@@ -35,7 +35,15 @@ main section{background:#fffffff2;border-radius:22px;padding:28px;box-shadow:0 2
 .box{width:min(400px,100%);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px #0008;text-align:center}
 .box header{background:#312e81;color:#fff;border-bottom:4px solid #ffd23f;padding:18px}
 .box header h1{font-size:1.9rem;max-width:none}
-.box img{width:120px;margin-top:16px}
-.box form{padding:10px 28px 28px;text-align:left}
+.box form{padding:24px 28px 28px;text-align:left}
 .box label{display:block;font-weight:600;margin-bottom:14px}
 .box button{width:100%}
+
+/* edit and delete buttons */
+.act{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:0;font-weight:600}
+.act svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.edit{background:#bae6fd;color:#075985}
+.edit:hover{background:#7dd3fc}
+.del{background:#dc2626;color:#fff}
+.del:hover{background:#b91c1c}
+.act:focus-visible{outline:3px solid #1b1d3a;outline-offset:2px}
